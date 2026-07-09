@@ -1,0 +1,50 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cluster-health-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: cluster.health.rules
+      rules:
+        - alert: NodeNotReady
+          expr: kube_node_status_condition{condition="Ready", status="true"} == 0
+          for: 5m
+          labels: { severity: critical }
+          annotations:
+            summary: "Node {{ $labels.node }} has been NotReady for 5+ minutes"
+            runbook_url: "docs/06-runbook.md#node-notready"
+
+        - alert: ContainerOOMKilled
+          expr: increase(kube_pod_container_status_last_terminated_reason{reason="OOMKilled"}[15m]) > 0
+          for: 0m
+          labels: { severity: warning }
+          annotations:
+            summary: "Container {{ $labels.container }} in {{ $labels.namespace }}/{{ $labels.pod }} was OOMKilled"
+            runbook_url: "docs/06-runbook.md#oomkilled"
+
+        - alert: CrashLoopBackOff
+          expr: increase(kube_pod_container_status_restarts_total[10m]) > 5
+          for: 0m
+          labels: { severity: critical }
+          annotations:
+            summary: "{{ $labels.namespace }}/{{ $labels.pod }} restarted more than 5 times in 10 minutes"
+            runbook_url: "docs/06-runbook.md#crashloopbackoff"
+
+        - alert: PVCNearlyFull
+          expr: kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes > 0.85
+          for: 10m
+          labels: { severity: warning }
+          annotations:
+            summary: "PVC {{ $labels.persistentvolumeclaim }} in {{ $labels.namespace }} is over 85% full"
+            runbook_url: "docs/06-runbook.md#pvc-nearly-full"
+
+        - alert: TLSCertExpiringSoon
+          expr: (certmanager_certificate_expiration_timestamp_seconds - time()) / 86400 < 14
+          for: 1h
+          labels: { severity: warning }
+          annotations:
+            summary: "Certificate {{ $labels.name }} expires in under 14 days"
+            runbook_url: "docs/06-runbook.md#tls-cert-expiry"

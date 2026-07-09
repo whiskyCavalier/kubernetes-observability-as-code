@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-health-overview
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"     # Grafana sidecar auto-discovers this label
+data:
+  cluster-health-overview.json: |
+    {{ include "cluster-health-overview.json" }}
+    # In practice: paste the contents of cluster-health-overview.json here,
+    # or reference it via a Kustomize configMapGenerator so it's never
+    # manually duplicated between the two files.

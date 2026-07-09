@@ -1,0 +1,36 @@
+```mermaid
+flowchart TB
+    subgraph Sources["Metric Sources"]
+        S1[kube-state-metrics]
+        S2[node-exporter]
+        S3[cert-manager metrics]
+        S4[App-specific exporters<br/>e.g. Kafka JMX - Project 1]
+    end
+
+    subgraph Prom["Prometheus"]
+        P1[Scrape every 15-30s]
+        P2[Evaluate PrometheusRules]
+    end
+
+    subgraph AM["Alertmanager"]
+        AM1[Group by alertname + namespace]
+        AM2[Route by severity]
+        AM3[Dedupe / repeat_interval]
+    end
+
+    subgraph Notify["Notification Receivers"]
+        N1[default-receiver: Slack]
+        N2[critical-receiver: PagerDuty]
+    end
+
+    subgraph Grafana["Grafana"]
+        G1[Cluster Health Overview]
+        G2[Kafka Cluster Overview - Project 1]
+    end
+
+    Sources --> P1 --> P2
+    P2 -->|firing alerts| AM1 --> AM2 --> AM3
+    AM2 -->|severity: warning| N1
+    AM2 -->|severity: critical| N2
+    P1 --> Grafana
+```

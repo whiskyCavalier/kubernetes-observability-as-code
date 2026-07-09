@@ -1,0 +1,43 @@
+{
+  "title": "Cluster Health Overview",
+  "uid": "cluster-health-overview",
+  "schemaVersion": 39,
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Node Status",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 24, "x": 0, "y": 0 },
+      "targets": [{ "expr": "sum(kube_node_status_condition{condition=\"Ready\",status=\"true\"})" }]
+    },
+    {
+      "id": 2,
+      "title": "Pod Restart Rate by Namespace",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "targets": [{ "expr": "sum(rate(kube_pod_container_status_restarts_total[5m])) by (namespace)" }]
+    },
+    {
+      "id": 3,
+      "title": "OOMKill Events",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "targets": [{ "expr": "increase(kube_pod_container_status_last_terminated_reason{reason=\"OOMKilled\"}[15m])" }]
+    },
+    {
+      "id": 4,
+      "title": "PVC Usage %",
+      "type": "table",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 12 },
+      "targets": [{ "expr": "kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes * 100" }]
+    },
+    {
+      "id": 5,
+      "title": "Certificate Expiry (days remaining)",
+      "type": "table",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 12 },
+      "targets": [{ "expr": "(certmanager_certificate_expiration_timestamp_seconds - time()) / 86400" }]
+    }
+  ]
+}
